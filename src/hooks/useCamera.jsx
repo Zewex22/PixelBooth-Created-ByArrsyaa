@@ -1,5 +1,5 @@
 
-import { useRef, useState, useEffect } from "react";
+import { useRef, useState, useCallback } from "react";
 
 export default function useCamera() {
   const videoRef = useRef(null);
@@ -8,47 +8,69 @@ export default function useCamera() {
   const [cameraActive, setCameraActive] = useState(false);
   const [error, setError] = useState("");
 
-  const startCamera = async () => {
+  const startCamera = useCallback(async () => {
     try {
       setError("");
 
-      const stream = await navigator.mediaDevices.getUserMedia({
-        audio: false,
-        video: {
-          facingMode: "user",
-          width: { ideal: 1920 },
-          height: { ideal: 1080 },
-          frameRate: { ideal: 30 }
-        }
-      });
+      // Hentikan stream sebelumnya
+      if (streamRef.current) {
+        streamRef.current.getTracks().forEach(track => track.stop());
+      }
+
+      let stream;
+
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({
+          audio: false,
+          video: {
+            facingMode: "user",
+            width: { ideal: 1920 },
+            height: { ideal: 1080 },
+            frameRate: { ideal: 30 }
+          }
+        });
+      } catch {
+        stream = await navigator.mediaDevices.getUserMedia({
+          audio: false,
+          video: {
+            facingMode: "user"
+          }
+        });
+      }
 
       streamRef.current = stream;
-      videoRef.current.srcObject = stream;
 
-      await videoRef.current.play();
-      setCameraActive(true);
+      const video = videoRef.current;
+
+      if (video) {
+        video.srcObject = stream;
+        video.muted = true;
+        video.playsInline = true;
+
+        await video.play();
+
+        setCameraActive(true);
+
+        const settings = stream.getVideoTracks()[0].getSettings();
+
+        console.log("Camera resolution:", settings.width, settings.height);
+      }
     } catch (err) {
-      setError(
-        "Kamera tidak dapat diakses. Periksa izin kamera browser."
-      );
+      console.error(err);
+      setError("Kamera tidak dapat diakses.");
+      setCameraActive(false);
     }
-  };
+  }, []);
 
-  const stopCamera = () => {
-    streamRef.current?.getTracks().forEach((track) => {
-      track.stop();
-    });
+  const stopCamera = useCallback(() => {
+    streamRef.current?.getTracks().forEach(track => track.stop());
 
     streamRef.current = null;
     setCameraActive(false);
-  };
 
-  useEffect(() => {
-    return () => {
-      streamRef.current?.getTracks().forEach((track) => {
-        track.stop();
-      });
-    };
+    if (videoRef.current) {
+      videoRef.current.srcObject = null;
+    }
   }, []);
 
   return {
@@ -56,6 +78,6 @@ export default function useCamera() {
     cameraActive,
     error,
     startCamera,
-    stopCamera,
+    stopCamera
   };
 }

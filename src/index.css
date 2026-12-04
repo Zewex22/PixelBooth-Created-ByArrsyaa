@@ -372,6 +372,7 @@ button {
   margin-top: 5px;
 }
 
+
 /* CAMERA */
 
 .camera-container {
@@ -379,28 +380,40 @@ button {
   padding: 18px;
   border-radius: 22px;
   box-shadow: 0 10px 35px #0000000c;
+  width: 100%;
+  box-sizing: border-box;
 }
 
 .camera-screen {
   background: #242424;
   border-radius: 15px;
-  aspect-ratio: 16 / 9;
+  width: 100%;
+  min-height: 220px;
+  max-height: 75vh;
   overflow: hidden;
   position: relative;
-  display: grid;
-  place-items: center;
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
 }
 
 .camera-video {
+  display: block;
   width: 100%;
-  height: 100%;
-  object-fit: cover;
+  height: auto;
+  max-height: 75vh;
+
+  object-fit: contain;
+  object-position: center;
+
   transform: scaleX(-1);
 }
 
 .camera-placeholder {
   color: white;
   text-align: center;
+  padding: 20px;
 }
 
 .camera-placeholder h3 {
@@ -420,6 +433,8 @@ button {
   font-weight: 900;
   text-shadow: 0 4px 20px #00000080;
   animation: pop .4s ease;
+  z-index: 5;
+  pointer-events: none;
 }
 
 @keyframes pop {
@@ -448,6 +463,52 @@ button {
   margin-top: 12px;
   text-align: center;
 }
+
+/* TABLET */
+@media (min-width: 769px) {
+  .camera-container {
+    max-width: 700px;
+    margin: 0 auto;
+  }
+}
+
+/* MOBILE */
+@media (max-width: 768px) {
+  .camera-container {
+    padding: 12px;
+    border-radius: 18px;
+  }
+
+  .camera-screen {
+    min-height: 200px;
+    max-height: 70vh;
+    border-radius: 12px;
+  }
+
+  .camera-video {
+    max-height: 70vh;
+  }
+
+  .countdown {
+    font-size: 75px;
+  }
+}
+
+/* SMALL MOBILE */
+@media (max-width: 380px) {
+  .camera-container {
+    padding: 9px;
+  }
+
+  .camera-screen {
+    min-height: 180px;
+  }
+
+  .countdown {
+    font-size: 60px;
+  }
+}
+
 
 /* RESULT */
 

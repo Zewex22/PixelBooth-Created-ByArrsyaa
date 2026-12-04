@@ -14,16 +14,19 @@ export default function CameraPreview({
   return (
     <div className="camera-container">
       <div className="camera-screen">
-        <video
-          ref={videoRef}
-          autoPlay
-          playsInline
-          muted
-          className="camera-video"
-          style={{
-            display: cameraActive ? "block" : "none",
-          }}
-        />
+        
+      <video
+        ref={videoRef}
+        autoPlay
+        playsInline
+        muted
+        preload="metadata"
+        className="camera-video"
+        style={{
+          display: cameraActive ? "block" : "none",
+        }}
+      />
+
 
         {!cameraActive && (
           <div className="camera-placeholder">
